@@ -1,7 +1,7 @@
 'use strict';
 const modules = [
- {id:'overview',label:'Overview',title:'Digital overview',description:'One workspace to analyze, understand and improve digital products.'},
- {id:'visual',label:'Visual',title:'Visual intelligence',description:'Explore captured interfaces and evidence-linked annotations.'},
+ {id:'overview',label:'Overview',title:'Digital overview',description:'Enter a public website URL to capture a screenshot.'},
+ {id:'visual',label:'Visual',title:'Visual intelligence',description:'Capture a website, preview its screenshot and download it as a PNG.'},
  {id:'seo',label:'SEO',title:'Search intelligence',description:'Technical SEO, search visibility and optimization opportunities.'},
  {id:'engineering',label:'Engineering',title:'Engineering quality',description:'Evaluate technical health, API quality and development practices.'},
  {id:'performance',label:'Performance',title:'Performance',description:'Assess speed, accessibility and reliability.'},
@@ -10,8 +10,34 @@ const modules = [
 ];
 const nav=document.querySelector('#modules');
 const content=document.querySelector('#content');
+const command = document.querySelector('#command');
+const query = document.querySelector('#query');
+const submit = command.querySelector('button[type="submit"]');
+const feedback = document.querySelector('#feedback');
 let active='overview';
 let region='navigation';
+let capture = null;
+
+function renderCapture() {
+ const view = document.querySelector('#live-capture').content.cloneNode(true);
+ view.querySelector('.live-capture').setAttribute('aria-busy', String(capture.pending));
+ view.querySelector('.capture-url').textContent = capture.url;
+ const status = view.querySelector('.capture-status');
+ status.hidden = !capture.detail;
+ status.textContent = capture.detail;
+ status.classList.toggle('capture-warning', capture.warning);
+ if (capture.imageUrl) {
+  const image = view.querySelector('.capture-image');
+  image.src = capture.imageUrl;
+  image.alt = `Screenshot of ${new URL(capture.url).hostname}`;
+  image.hidden = false;
+  const download = view.querySelector('.capture-download');
+  download.href = capture.imageUrl;
+  download.hidden = false;
+ }
+ content.replaceChildren(view);
+}
+
 function selectRegion(id){
  region=id;
  content.querySelectorAll('[data-region]').forEach(el=>{
@@ -35,6 +61,10 @@ function render(){
  }));
  content.replaceChildren();
  if(active==='visual'){
+  if (capture) {
+   renderCapture();
+   return;
+  }
   content.append(document.querySelector('#visual').content.cloneNode(true));
   content.querySelectorAll('[data-region]').forEach(el=>el.addEventListener('click',()=>selectRegion(el.dataset.region)));
   selectRegion(region);
@@ -52,10 +82,47 @@ function render(){
  }
 }
 function navigate(id){if(!modules.some(m=>m.id===id))return;active=id;render();nav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});}
-document.querySelector('#command').addEventListener('submit',event=>{
+query.addEventListener('input', () => query.removeAttribute('aria-invalid'));
+command.addEventListener('submit', async event => {
  event.preventDefault();
- const query=document.querySelector('#query').value.trim();
- document.querySelector('#feedback').textContent=query?'Prototype only: analysis engine is not connected. No request was sent.':'Enter a URL or analysis request.';
+ if (capture?.pending) return;
+
+ let url;
+ try {
+  url = normalizeCaptureUrl(query.value);
+ } catch (error) {
+  feedback.textContent = error.message;
+  query.setAttribute('aria-invalid', 'true');
+  query.focus();
+  return;
+ }
+
+ query.removeAttribute('aria-invalid');
+ if (capture?.imageUrl) URL.revokeObjectURL(capture.imageUrl);
+ capture = {url, pending: true, detail: 'Waiting for the screenshot…', warning: false};
+ submit.disabled = true;
+ submit.textContent = 'Capturing…';
+ feedback.textContent = 'Capturing website…';
+ active = 'visual';
+ render();
+ document.querySelector('.scroll-area').scrollTop = 0;
+
+ try {
+  const {blob, videoTimedOut} = await captureScreenshot(url);
+  capture.imageUrl = URL.createObjectURL(blob);
+  capture.warning = videoTimedOut;
+  capture.detail = videoTimedOut ? 'A video frame did not load before the time limit.' : '';
+  feedback.textContent = videoTimedOut ? `Screenshot ready. ${capture.detail}` : 'Screenshot ready.';
+ } catch (error) {
+  capture.detail = error.message;
+  capture.warning = true;
+  feedback.textContent = error.message;
+ } finally {
+  capture.pending = false;
+  submit.disabled = false;
+  submit.textContent = 'Capture';
+  if (active === 'visual') renderCapture();
+ }
 });
 render();
 
@@ -71,5 +138,5 @@ if(typeof ResizeObserver==='function'){
  dockObserver.observe(dock);
 }else{
  window.addEventListener('resize',syncDockHeight);
- document.querySelector('#command').addEventListener('submit',syncDockHeight);
+ command.addEventListener('submit',syncDockHeight);
 }

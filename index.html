@@ -9,12 +9,13 @@
 <link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="styles.css">
+<script src="capture.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <div class="app-shell">
 <div class="scroll-area" role="region" aria-label="Scrollable workspace" tabindex="0">
-<header class="top"><a href="./" class="brand" aria-label="Nexoridge home"><img src="assets/brand/mark.svg" width="36" height="36" alt=""><span class="wordmark">nexoridge<span class="brand-dot">.</span></span></a><span class="muted brand-descriptor">Digital intelligence workspace</span><span class="pill">Prototype</span></header>
+<header class="top"><a href="./index.html" class="brand" aria-label="Nexoridge home"><img src="assets/brand/mark.svg" width="36" height="36" alt=""><span class="wordmark">nexoridge<span class="brand-dot">.</span></span></a><span class="muted brand-descriptor">Digital intelligence workspace</span></header>
 <main class="workspace" id="workspace">
 <div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
 <h1 id="title">Digital overview</h1><p class="lede" id="description"></p>
@@ -24,7 +25,7 @@
 <div class="bottom-fade-mask" aria-hidden="true"></div>
 <aside class="dock" aria-label="Workspace controls">
 <nav id="modules" aria-label="Modules"></nav>
-<form id="command"><label class="sr-only" for="query">Analysis request</label><input id="query" placeholder="Enter a URL or ask about a project…" autocomplete="off"><button type="submit" class="run">Analyze <span aria-hidden="true">↑</span></button></form>
+<form id="command"><label class="sr-only" for="query">Website URL</label><input id="query" placeholder="Enter a public website URL…" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="2048" required><button type="submit" class="run">Capture</button></form>
 <p id="feedback" role="status"></p>
 </aside>
 </div>
@@ -39,5 +40,16 @@
 </div></div>
 <aside class="notes"><div class="eyebrow">CONTEXT / ANNOTATIONS</div><h2>Element insights</h2><button class="note selected" data-region="navigation"><span class="number">01</span><span><strong>Primary navigation</strong><small>Connects visitors to the main sections. Inspect its hierarchy and accessibility.</small></span></button><button class="note" data-region="action"><span class="number">02</span><span><strong>Primary action</strong><small>Directs visitors toward the next step. Review its clarity and prominence.</small></span></button><p class="muted">Select an element or note to focus the matching region.</p></aside>
 </div></section>
+</template>
+<template id="live-capture">
+  <section class="section live-capture" aria-label="Website screenshot">
+    <div class="section-head">
+      <h2>Website screenshot</h2>
+      <a class="capture-download" download="screenshot.png" hidden>Download PNG</a>
+    </div>
+    <p class="capture-url muted"></p>
+    <p class="capture-status" hidden></p>
+    <img class="capture-image" width="1280" height="720" alt="" hidden>
+  </section>
 </template>
 </body></html>
