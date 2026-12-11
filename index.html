@@ -20,13 +20,6 @@
         <span class="brand-mark"><img src="assets/brand/mark.svg" width="25" height="25" alt=""></span>
         <span class="wordmark">nexoridge<span class="brand-dot">.</span></span>
       </a>
-      <nav class="top-actions" aria-label="Workspace">
-        <button id="capture-tab" class="top-button" type="button" aria-current="page">Capture</button>
-        <details id="module-menu">
-          <summary class="top-button">Modules<span class="chevron" aria-hidden="true"></span></summary>
-          <div id="modules" class="module-menu"></div>
-        </details>
-      </nav>
     </div>
   </header>
 
@@ -92,6 +85,17 @@
       </div>
     </section>
 
+    <section id="about-view" hidden aria-labelledby="about-title">
+      <div class="intro">
+        <h1 id="about-title" tabindex="-1">About Nexoridge</h1>
+        <p>Nexoridge is the DevAtlas workspace for capturing and inspecting websites.</p>
+      </div>
+      <div class="module-placeholder about-card">
+        <h2>Website capture</h2>
+        <p>Enter a public URL on Home to capture the entire page, inspect it at full size, and download it as a PNG.</p>
+      </div>
+    </section>
+
     <section id="module-view" class="module-view" hidden aria-labelledby="module-title">
       <div class="intro">
         <h1 id="module-title" tabindex="-1"></h1>
@@ -100,5 +104,15 @@
       <div id="module-content"></div>
     </section>
   </main>
+
+  <div class="bottom-fade" aria-hidden="true"></div>
+  <nav class="menu-dock" aria-label="Main navigation">
+    <button id="home-tab" class="dock-button" type="button" aria-current="page">Home</button>
+    <button id="about-tab" class="dock-button" type="button">About</button>
+    <details id="module-menu">
+      <summary class="dock-button">Modules<span class="chevron" aria-hidden="true"></span></summary>
+      <div id="modules" class="module-menu"></div>
+    </details>
+  </nav>
 </body>
 </html>

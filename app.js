@@ -11,7 +11,10 @@ const modules = [
 ];
 
 const captureWorkspace = document.querySelector('#capture-workspace');
-const captureTab = document.querySelector('#capture-tab');
+const homeTab = document.querySelector('#home-tab');
+const aboutTab = document.querySelector('#about-tab');
+const aboutView = document.querySelector('#about-view');
+const aboutTitle = document.querySelector('#about-title');
 const moduleMenu = document.querySelector('#module-menu');
 const moduleView = document.querySelector('#module-view');
 const moduleTitle = document.querySelector('#module-title');
@@ -32,25 +35,35 @@ function moduleButton(module, isCard = false) {
   return button;
 }
 
-const menuButtons = modules.filter(module => module.id !== 'capture')
-  .map(module => [module.id, moduleButton(module)]);
+const menuButtons = modules.map(module => [module.id, moduleButton(module)]);
 document.querySelector('#modules').append(...menuButtons.map(([, button]) => button));
 
 function navigate(id) {
   const isCapture = id === 'capture';
+  const isAbout = id === 'about';
+  const isModule = !isCapture && !isAbout;
   captureWorkspace.hidden = !isCapture;
-  moduleView.hidden = isCapture;
+  aboutView.hidden = !isAbout;
+  moduleView.hidden = !isModule;
   moduleMenu.open = false;
-  if (isCapture) captureTab.setAttribute('aria-current', 'page');
-  else captureTab.removeAttribute('aria-current');
+  moduleMenu.classList.toggle('is-current', isModule);
+  if (isCapture) homeTab.setAttribute('aria-current', 'page');
+  else homeTab.removeAttribute('aria-current');
+  if (isAbout) aboutTab.setAttribute('aria-current', 'page');
+  else aboutTab.removeAttribute('aria-current');
 
   for (const [moduleId, button] of menuButtons) {
-    if (moduleId === id) button.setAttribute('aria-current', 'page');
+    if (isModule && moduleId === id) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
 
+  window.scrollTo(0, 0);
   if (isCapture) {
-    captureTab.focus();
+    homeTab.focus({ preventScroll: true });
+    return;
+  }
+  if (isAbout) {
+    aboutTitle.focus({ preventScroll: true });
     return;
   }
 
@@ -71,7 +84,8 @@ function navigate(id) {
   moduleTitle.focus();
 }
 
-captureTab.addEventListener('click', () => navigate('capture'));
+homeTab.addEventListener('click', () => navigate('capture'));
+aboutTab.addEventListener('click', () => navigate('about'));
 document.addEventListener('pointerdown', event => {
   if (moduleMenu.open && !moduleMenu.contains(event.target)) moduleMenu.open = false;
 });
