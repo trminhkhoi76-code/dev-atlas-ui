@@ -7,6 +7,8 @@ Open `index.html` in a modern browser, or run `python -m http.server 8000` from 
 
 ## Deploy with DevAtlas
 
-Copy `index.html`, `app.js`, `capture.js`, `styles.css`, `brand.css`, and `assets/` into the DevAtlas backend's static resources at `static/nexoridge/` before packaging the backend JAR. Open `/nexoridge/index.html` on the DevAtlas host. The workspace submits and polls captures using `/api/v1/captures`.
+Copy `index.html`, `app.js`, `capture.js`, `review.js`, `styles.css`, `brand.css`, `review.css`, and `assets/` into the DevAtlas backend's static resources at `static/nexoridge/` before packaging the backend JAR. Open `/nexoridge/index.html` on the DevAtlas host. The workspace submits and polls captures using `/api/v1/captures`.
+
+With a completed capture, **Review with AI** opens the review beside the screenshot or in a sheet above the mobile navigation. Use **Show on screenshot** to inspect a finding's evidence and **Export report** to save a text report. The backend must have a vision model configured to run a review or answer follow-up questions.
 
 See the [brand guidelines](docs/brand.md) for visual conventions.

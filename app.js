@@ -42,6 +42,7 @@ function navigate(id) {
   const isCapture = id === 'capture';
   const isAbout = id === 'about';
   const isModule = !isCapture && !isAbout;
+  if (!isCapture) pageReview.close();
   captureWorkspace.hidden = !isCapture;
   aboutView.hidden = !isAbout;
   moduleView.hidden = !isModule;
@@ -107,6 +108,7 @@ const previewState = document.querySelector('#preview-state');
 const previewUrl = document.querySelector('#preview-url');
 const feedback = document.querySelector('#feedback');
 const canvas = document.querySelector('#canvas');
+const captureFrame = document.querySelector('#capture-frame');
 const captureImage = document.querySelector('#capture-image');
 const fit = document.querySelector('#fit');
 const actual = document.querySelector('#actual');
@@ -114,6 +116,7 @@ const download = document.querySelector('#download');
 const videoWarning = document.querySelector('#video-warning');
 const dimensions = document.querySelector('#dimensions');
 const fileSize = document.querySelector('#file-size');
+const pageReview = createPageReview(canvas);
 let imageUrl;
 
 function clearFieldError() {
@@ -138,9 +141,10 @@ function setPreviewState(icon, title, detail) {
 }
 
 function beginCapture(url) {
+  pageReview.reset();
   if (imageUrl) URL.revokeObjectURL(imageUrl);
   imageUrl = undefined;
-  captureImage.hidden = true;
+  captureFrame.hidden = true;
   captureImage.removeAttribute('src');
   canvas.classList.remove('has-image');
   canvas.removeAttribute('tabindex');
@@ -166,7 +170,7 @@ function formatSize(bytes) {
     : Math.max(1, Math.round(bytes / 1024)) + ' KiB';
 }
 
-async function showCapture(url, { blob, videoTimedOut }) {
+async function showCapture(url, { jobId, blob, videoTimedOut }) {
   imageUrl = URL.createObjectURL(blob);
   captureImage.src = imageUrl;
   try {
@@ -189,9 +193,10 @@ async function showCapture(url, { blob, videoTimedOut }) {
   previewState.hidden = true;
   canvas.classList.add('has-image');
   canvas.tabIndex = 0;
-  captureImage.hidden = false;
+  captureFrame.hidden = false;
   canvas.scrollTop = 0;
   previewActions.hidden = false;
+  pageReview.setCapture(jobId, url);
   videoWarning.textContent = videoTimedOut ? 'A video frame did not load before the time limit.' : '';
   videoWarning.hidden = !videoTimedOut;
   feedback.textContent = videoTimedOut ? 'Screenshot ready. ' + videoWarning.textContent : 'Screenshot ready.';

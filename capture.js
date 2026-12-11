@@ -50,6 +50,7 @@ async function captureScreenshot(url) {
         throw new Error('The screenshot could not be retrieved. Try again.');
       }
       return {
+        jobId,
         blob: await image.blob(),
         videoTimedOut: image.headers.get('X-Capture-Video-Status') === 'timeout'
       };
