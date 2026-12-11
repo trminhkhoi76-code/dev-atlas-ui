@@ -58,3 +58,18 @@ document.querySelector('#command').addEventListener('submit',event=>{
  document.querySelector('#feedback').textContent=query?'Prototype only: analysis engine is not connected. No request was sent.':'Enter a URL or analysis request.';
 });
 render();
+
+// Reserve space and scale the fade when the dock changes height (e.g. feedback).
+const dock=document.querySelector('.dock');
+const shell=document.querySelector('.app-shell');
+function syncDockHeight(){
+ shell.style.setProperty('--dock-height', Math.ceil(dock.getBoundingClientRect().height)+'px');
+}
+syncDockHeight();
+if(typeof ResizeObserver==='function'){
+ const dockObserver=new ResizeObserver(syncDockHeight);
+ dockObserver.observe(dock);
+}else{
+ window.addEventListener('resize',syncDockHeight);
+ document.querySelector('#command').addEventListener('submit',syncDockHeight);
+}

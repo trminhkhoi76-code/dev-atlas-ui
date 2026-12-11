@@ -8,17 +8,22 @@
 <script src="app.js" defer></script>
 </head>
 <body>
+<div class="app-shell">
+<div class="scroll-area" role="region" aria-label="Scrollable workspace" tabindex="0">
 <header class="top"><a href="./" class="brand">devatlas<span>.</span></a><span class="muted">Digital intelligence workspace</span><span class="pill">Prototype</span></header>
 <main class="workspace" id="workspace">
 <div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
 <h1 id="title">Digital overview</h1><p class="lede" id="description"></p>
 <section id="content" aria-label="Module content"></section>
 </main>
+</div>
+<div class="bottom-fade-mask" aria-hidden="true"></div>
 <aside class="dock" aria-label="Workspace controls">
 <nav id="modules" aria-label="Modules"></nav>
 <form id="command"><label class="sr-only" for="query">Analysis request</label><input id="query" placeholder="Enter a URL or ask about a project…" autocomplete="off"><button type="submit" class="run">Analyze <span aria-hidden="true">↑</span></button></form>
 <p id="feedback" role="status"></p>
 </aside>
+</div>
 <template id="visual">
 <section class="section"><div class="section-head"><div><div class="eyebrow">01 / CAPTURE</div><h2>Screenshot analysis</h2></div><span class="pill">Illustrative capture</span></div>
 <div class="capture-grid">
