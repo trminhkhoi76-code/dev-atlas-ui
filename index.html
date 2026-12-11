@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexoridge — Digital Intelligence Workspace</title>
+<meta name="description" content="Analyze, understand and improve your digital products in one workspace.">
+<meta name="theme-color" content="#F7F9FB">
+<link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+<div class="scroll-area" role="region" aria-label="Scrollable workspace" tabindex="0">
+<header class="top"><a href="./" class="brand" aria-label="Nexoridge home"><img src="assets/brand/mark.svg" width="36" height="36" alt=""><span class="wordmark">nexoridge<span class="brand-dot">.</span></span></a><span class="muted brand-descriptor">Digital intelligence workspace</span><span class="pill">Prototype</span></header>
+<main class="workspace" id="workspace">
+<div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
+<h1 id="title">Digital overview</h1><p class="lede" id="description"></p>
+<section id="content" aria-label="Module content"></section>
+</main>
+</div>
+<div class="bottom-fade-mask" aria-hidden="true"></div>
+<aside class="dock" aria-label="Workspace controls">
+<nav id="modules" aria-label="Modules"></nav>
+<form id="command"><label class="sr-only" for="query">Analysis request</label><input id="query" placeholder="Enter a URL or ask about a project…" autocomplete="off"><button type="submit" class="run">Analyze <span aria-hidden="true">↑</span></button></form>
+<p id="feedback" role="status"></p>
+</aside>
+</div>
+<template id="visual">
+<section class="section"><div class="section-head"><div><div class="eyebrow">01 / CAPTURE</div><h2>Screenshot analysis</h2></div><span class="pill">Illustrative capture</span></div>
+<div class="capture-grid">
+<div class="frame"><div class="browser-bar"><span class="dots">● ● ●</span><span>example.test</span></div>
+<div class="capture" aria-label="Illustrative website capture">
+<button class="region selected" data-region="navigation"><span class="number">01</span><strong>studio.</strong><span>Home &nbsp; Products &nbsp; About</span></button>
+<div class="sample-hero"><div class="eyebrow">DESIGNED FOR BETTER WORK</div><h3>Make room for great ideas.</h3><p>A sample landing page for exploring visual annotations.</p><button class="region cta" data-region="action"><span class="number">02</span>Explore products →</button></div>
+<div class="sample-grid"><div></div><div></div><div></div></div>
+</div></div>
+<aside class="notes"><div class="eyebrow">CONTEXT / ANNOTATIONS</div><h2>Element insights</h2><button class="note selected" data-region="navigation"><span class="number">01</span><span><strong>Primary navigation</strong><small>Connects visitors to the main sections. Inspect its hierarchy and accessibility.</small></span></button><button class="note" data-region="action"><span class="number">02</span><span><strong>Primary action</strong><small>Directs visitors toward the next step. Review its clarity and prominence.</small></span></button><p class="muted">Select an element or note to focus the matching region.</p></aside>
+</div></section>
+</template>
+</body></html>
