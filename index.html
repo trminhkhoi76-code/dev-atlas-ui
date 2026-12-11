@@ -1,43 +1,152 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexoridge — Digital Intelligence Workspace</title>
-<meta name="description" content="Analyze, understand and improve your digital products in one workspace.">
-<meta name="theme-color" content="#F7F9FB">
-<link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
-<link rel="stylesheet" href="brand.css">
-<link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16263b">
+  <meta name="description" content="Capture a full-page PNG of a public website with Nexoridge.">
+  <title>Website Capture · Nexoridge</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
+  <link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="review.css">
+  <script src="capture.js" defer></script>
+  <script src="review.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-<div class="app-shell">
-<div class="scroll-area" role="region" aria-label="Scrollable workspace" tabindex="0">
-<header class="top"><a href="./" class="brand" aria-label="Nexoridge home"><img src="assets/brand/mark.svg" width="36" height="36" alt=""><span class="wordmark">nexoridge<span class="brand-dot">.</span></span></a><span class="muted brand-descriptor">Digital intelligence workspace</span><span class="pill">Prototype</span></header>
-<main class="workspace" id="workspace">
-<div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
-<h1 id="title">Digital overview</h1><p class="lede" id="description"></p>
-<section id="content" aria-label="Module content"></section>
-</main>
-</div>
-<div class="bottom-fade-mask" aria-hidden="true"></div>
-<aside class="dock" aria-label="Workspace controls">
-<nav id="modules" aria-label="Modules"></nav>
-<form id="command"><label class="sr-only" for="query">Analysis request</label><input id="query" placeholder="Enter a URL or ask about a project…" autocomplete="off"><button type="submit" class="run">Analyze <span aria-hidden="true">↑</span></button></form>
-<p id="feedback" role="status"></p>
-</aside>
-</div>
-<template id="visual">
-<section class="section"><div class="section-head"><div><div class="eyebrow">01 / CAPTURE</div><h2>Screenshot analysis</h2></div><span class="pill">Illustrative capture</span></div>
-<div class="capture-grid">
-<div class="frame"><div class="browser-bar"><span class="dots">● ● ●</span><span>example.test</span></div>
-<div class="capture" aria-label="Illustrative website capture">
-<button class="region selected" data-region="navigation"><span class="number">01</span><strong>studio.</strong><span>Home &nbsp; Products &nbsp; About</span></button>
-<div class="sample-hero"><div class="eyebrow">DESIGNED FOR BETTER WORK</div><h3>Make room for great ideas.</h3><p>A sample landing page for exploring visual annotations.</p><button class="region cta" data-region="action"><span class="number">02</span>Explore products →</button></div>
-<div class="sample-grid"><div></div><div></div><div></div></div>
-</div></div>
-<aside class="notes"><div class="eyebrow">CONTEXT / ANNOTATIONS</div><h2>Element insights</h2><button class="note selected" data-region="navigation"><span class="number">01</span><span><strong>Primary navigation</strong><small>Connects visitors to the main sections. Inspect its hierarchy and accessibility.</small></span></button><button class="note" data-region="action"><span class="number">02</span><span><strong>Primary action</strong><small>Directs visitors toward the next step. Review its clarity and prominence.</small></span></button><p class="muted">Select an element or note to focus the matching region.</p></aside>
-</div></section>
-</template>
-</body></html>
+  <a class="skip-link" href="#workspace">Skip to content</a>
+  <header class="site-header">
+    <div class="top">
+      <a href="./index.html" class="brand" aria-label="Nexoridge home">
+        <span class="brand-mark"><img src="assets/brand/mark.svg" width="25" height="25" alt=""></span>
+        <span class="wordmark">nexoridge<span class="brand-dot">.</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace" tabindex="-1">
+    <section id="capture-workspace" aria-labelledby="capture-title">
+      <div class="intro">
+        <h1 id="capture-title">Website capture</h1>
+        <p>Turn a public website URL into a full-page screenshot.</p>
+      </div>
+      <div class="workspace-grid">
+        <div class="capture-column">
+          <form id="command" class="composer">
+            <label for="query">Website URL</label>
+            <div class="command-row">
+              <input id="query" name="url" type="text" placeholder="https://example.org" inputmode="url"
+                autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="2048" aria-describedby="query-error" required>
+              <button type="submit" class="primary-button" id="capture-submit">
+                <span id="submit-label">Capture page</span><span class="action-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <p id="query-error" class="field-error" aria-live="polite"></p>
+          </form>
+
+          <section class="preview" aria-labelledby="preview-title">
+            <header class="preview-header">
+              <div class="preview-heading">
+                <h2 id="preview-title">Preview</h2>
+                <p id="preview-url" class="preview-url" hidden></p>
+              </div>
+              <div class="preview-actions" id="preview-actions" hidden>
+                <div class="zoom" role="group" aria-label="Preview size">
+                  <button id="fit" type="button" aria-pressed="true">Fit</button>
+                  <button id="actual" type="button" aria-pressed="false" aria-label="Actual size, 100 percent">100%</button>
+                </div>
+                <a class="download" id="download" download="screenshot.png">Download PNG</a>
+                <button type="button" id="review-open" class="primary-button review-open" aria-controls="review-panel" aria-expanded="false">Review with AI</button>
+              </div>
+            </header>
+            <div class="preview-body">
+              <p class="warning" id="video-warning" hidden></p>
+              <div class="canvas" id="canvas" aria-label="Screenshot canvas" role="region">
+                <div class="empty-state" id="preview-state">
+                  <span class="state-icon capture-icon" id="state-icon" aria-hidden="true"></span>
+                  <h3 id="state-title">Your screenshot will appear here</h3>
+                  <p id="state-detail">Capture a website to preview it from top to bottom.</p>
+                </div>
+                <div id="capture-frame" class="capture-frame" hidden>
+                  <img id="capture-image" class="capture-image" alt="">
+                  <div id="review-evidence" class="review-evidence" aria-hidden="true" hidden></div>
+                </div>
+              </div>
+              <p id="feedback" class="sr-only" role="status"></p>
+            </div>
+          </section>
+        </div>
+
+        <aside id="capture-details" class="capture-details" aria-labelledby="details-title">
+          <h2 id="details-title">Capture details</h2>
+          <dl>
+            <div><dt>Capture area</dt><dd>Full page</dd></div>
+            <div><dt>Format</dt><dd>PNG</dd></div>
+            <div id="dimensions-row" hidden><dt>Dimensions</dt><dd id="dimensions"></dd></div>
+            <div id="file-size-row" hidden><dt>File size</dt><dd id="file-size"></dd></div>
+          </dl>
+          <button class="example-button" type="button" id="example">Try an example URL <span aria-hidden="true">↗</span></button>
+        </aside>
+        <aside id="review-panel" class="review-panel" aria-labelledby="review-title" hidden>
+          <header class="review-header">
+            <h2 id="review-title">Page review</h2>
+            <button class="review-button" id="review-export" type="button" hidden>Export report</button>
+            <button class="review-close" id="review-close" type="button" aria-label="Close review">×</button>
+          </header>
+          <div class="review-body">
+            <p id="review-status" class="review-status" role="status"></p>
+            <button class="review-button" id="review-retry" type="button" hidden>Try again</button>
+            <div id="review-report" hidden>
+              <p id="review-summary" class="review-summary"></p>
+              <ol id="review-findings" class="review-findings"></ol>
+              <div id="review-limits" class="review-limits" hidden>
+                <h3>Not verified</h3>
+                <ul id="review-limitations"></ul>
+              </div>
+              <div id="review-conversation" class="review-conversation" role="log" aria-label="Follow-up answers"></div>
+            </div>
+          </div>
+          <form id="review-form" class="review-form" hidden>
+            <label for="review-question">Ask a follow-up</label>
+            <div class="review-question-row">
+              <input type="text" id="review-question" maxlength="500" required placeholder="What should I fix first?">
+              <button class="primary-button review-send" type="submit">Ask</button>
+            </div>
+            <p id="review-answer-status" class="review-status" role="status"></p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about-view" hidden aria-labelledby="about-title">
+      <div class="intro">
+        <h1 id="about-title" tabindex="-1">About Nexoridge</h1>
+        <p>Nexoridge is the DevAtlas workspace for capturing and inspecting websites.</p>
+      </div>
+      <div class="module-placeholder about-card">
+        <h2>Website capture</h2>
+        <p>Enter a public URL on Home to capture the entire page, inspect it at full size, and download it as a PNG.</p>
+      </div>
+    </section>
+
+    <section id="module-view" class="module-view" hidden aria-labelledby="module-title">
+      <div class="intro">
+        <h1 id="module-title" tabindex="-1"></h1>
+        <p id="module-description"></p>
+      </div>
+      <div id="module-content"></div>
+    </section>
+  </main>
+
+  <div class="bottom-fade" aria-hidden="true"></div>
+  <nav class="menu-dock" aria-label="Main navigation">
+    <button id="home-tab" class="dock-button" type="button" aria-current="page">Home</button>
+    <button id="about-tab" class="dock-button" type="button">About</button>
+    <details id="module-menu">
+      <summary class="dock-button">Modules<span class="chevron" aria-hidden="true"></span></summary>
+      <div id="modules" class="module-menu"></div>
+    </details>
+  </nav>
+</body>
+</html>
