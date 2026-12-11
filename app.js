@@ -1,142 +1,221 @@
 'use strict';
+
 const modules = [
- {id:'overview',label:'Overview',title:'Digital overview',description:'Enter a public website URL to capture a screenshot.'},
- {id:'visual',label:'Visual',title:'Visual intelligence',description:'Capture a website, preview its screenshot and download it as a PNG.'},
- {id:'seo',label:'SEO',title:'Search intelligence',description:'Technical SEO, search visibility and optimization opportunities.'},
- {id:'engineering',label:'Engineering',title:'Engineering quality',description:'Evaluate technical health, API quality and development practices.'},
- {id:'performance',label:'Performance',title:'Performance',description:'Assess speed, accessibility and reliability.'},
- {id:'growth',label:'Growth',title:'Growth intelligence',description:'Explore product improvements and competitor insights.'},
- {id:'reports',label:'Reports',title:'Reports',description:'Consolidate evidence, findings and recommendations.'}
+  { id: 'overview', label: 'Overview', title: 'Digital overview', description: 'Explore the Nexoridge workspace.' },
+  { id: 'capture', label: 'Capture', title: 'Website capture', description: 'Capture a full-page screenshot from a public URL.' },
+  { id: 'seo', label: 'SEO', title: 'Search intelligence', description: 'Technical SEO, search visibility and optimization opportunities.' },
+  { id: 'engineering', label: 'Engineering', title: 'Engineering quality', description: 'Evaluate technical health, API quality and development practices.' },
+  { id: 'performance', label: 'Performance', title: 'Performance', description: 'Assess speed, accessibility and reliability.' },
+  { id: 'growth', label: 'Growth', title: 'Growth intelligence', description: 'Explore product improvements and competitor insights.' },
+  { id: 'reports', label: 'Reports', title: 'Reports', description: 'Consolidate evidence, findings and recommendations.' }
 ];
-const nav=document.querySelector('#modules');
-const content=document.querySelector('#content');
+
+const captureWorkspace = document.querySelector('#capture-workspace');
+const captureTab = document.querySelector('#capture-tab');
+const moduleMenu = document.querySelector('#module-menu');
+const moduleView = document.querySelector('#module-view');
+const moduleTitle = document.querySelector('#module-title');
+const moduleDescription = document.querySelector('#module-description');
+const moduleContent = document.querySelector('#module-content');
+
+function moduleButton(module, isCard = false) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = module.label;
+  if (isCard) {
+    button.className = 'module-card';
+    const description = document.createElement('p');
+    description.textContent = module.description;
+    button.append(description);
+  }
+  button.addEventListener('click', () => navigate(module.id));
+  return button;
+}
+
+const menuButtons = modules.filter(module => module.id !== 'capture')
+  .map(module => [module.id, moduleButton(module)]);
+document.querySelector('#modules').append(...menuButtons.map(([, button]) => button));
+
+function navigate(id) {
+  const isCapture = id === 'capture';
+  captureWorkspace.hidden = !isCapture;
+  moduleView.hidden = isCapture;
+  moduleMenu.open = false;
+  if (isCapture) captureTab.setAttribute('aria-current', 'page');
+  else captureTab.removeAttribute('aria-current');
+
+  for (const [moduleId, button] of menuButtons) {
+    if (moduleId === id) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+
+  if (isCapture) {
+    captureTab.focus();
+    return;
+  }
+
+  const module = modules.find(item => item.id === id);
+  moduleTitle.textContent = module.title;
+  moduleDescription.textContent = module.description;
+  if (id === 'overview') {
+    const grid = document.createElement('div');
+    grid.className = 'module-grid';
+    grid.append(...modules.filter(item => item.id !== 'overview').map(item => moduleButton(item, true)));
+    moduleContent.replaceChildren(grid);
+  } else {
+    const placeholder = document.createElement('p');
+    placeholder.className = 'module-placeholder';
+    placeholder.textContent = 'This module is in development.';
+    moduleContent.replaceChildren(placeholder);
+  }
+  moduleTitle.focus();
+}
+
+captureTab.addEventListener('click', () => navigate('capture'));
+document.addEventListener('pointerdown', event => {
+  if (moduleMenu.open && !moduleMenu.contains(event.target)) moduleMenu.open = false;
+});
+moduleMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && moduleMenu.open) {
+    moduleMenu.open = false;
+    moduleMenu.querySelector('summary').focus();
+  }
+});
+
 const command = document.querySelector('#command');
 const query = document.querySelector('#query');
-const submit = command.querySelector('button[type="submit"]');
+const queryError = document.querySelector('#query-error');
+const submit = document.querySelector('#capture-submit');
+const submitLabel = document.querySelector('#submit-label');
+const example = document.querySelector('#example');
+const previewActions = document.querySelector('#preview-actions');
+const previewState = document.querySelector('#preview-state');
+const previewUrl = document.querySelector('#preview-url');
 const feedback = document.querySelector('#feedback');
-let active='overview';
-let region='navigation';
-let capture = null;
+const canvas = document.querySelector('#canvas');
+const captureImage = document.querySelector('#capture-image');
+const fit = document.querySelector('#fit');
+const actual = document.querySelector('#actual');
+const download = document.querySelector('#download');
+const videoWarning = document.querySelector('#video-warning');
+const dimensions = document.querySelector('#dimensions');
+const fileSize = document.querySelector('#file-size');
+let imageUrl;
 
-function renderCapture() {
- const view = document.querySelector('#live-capture').content.cloneNode(true);
- view.querySelector('.live-capture').setAttribute('aria-busy', String(capture.pending));
- view.querySelector('.capture-url').textContent = capture.url;
- const status = view.querySelector('.capture-status');
- status.hidden = !capture.detail;
- status.textContent = capture.detail;
- status.classList.toggle('capture-warning', capture.warning);
- if (capture.imageUrl) {
-  const image = view.querySelector('.capture-image');
-  image.src = capture.imageUrl;
-  image.alt = `Screenshot of ${new URL(capture.url).hostname}`;
-  image.hidden = false;
-  const download = view.querySelector('.capture-download');
-  download.href = capture.imageUrl;
-  download.hidden = false;
- }
- content.replaceChildren(view);
+function clearFieldError() {
+  query.removeAttribute('aria-invalid');
+  queryError.textContent = '';
 }
 
-function selectRegion(id){
- region=id;
- content.querySelectorAll('[data-region]').forEach(el=>{
-  const selected=el.dataset.region===id;
-  el.classList.toggle('selected',selected);
-  el.setAttribute('aria-pressed',String(selected));
- });
+function setZoom(actualSize) {
+  const top = canvas.scrollTop / Math.max(1, canvas.scrollHeight - canvas.clientHeight);
+  canvas.classList.toggle('actual-size', actualSize);
+  canvas.scrollTop = top * (canvas.scrollHeight - canvas.clientHeight);
+  canvas.scrollLeft = 0;
+  fit.setAttribute('aria-pressed', String(!actualSize));
+  actual.setAttribute('aria-pressed', String(actualSize));
 }
-function button(label,handler,cls){
- const el=document.createElement('button');el.type='button';el.textContent=label;
- if(cls)el.className=cls;
- el.addEventListener('click',handler);return el;
+
+function setPreviewState(icon, title, detail) {
+  document.querySelector('#state-icon').className = 'state-icon ' + icon + '-icon';
+  document.querySelector('#state-title').textContent = title;
+  document.querySelector('#state-detail').textContent = detail;
+  previewState.hidden = false;
 }
-function render(){
- const mod=modules.find(m=>m.id===active);
- document.querySelector('#title').textContent=mod.title;
- document.querySelector('#description').textContent=mod.description;
- document.querySelector('#breadcrumb').textContent='WORKSPACE / '+mod.label.toUpperCase();
- nav.replaceChildren(...modules.map(m=>{
-  const b=button(m.label,()=>navigate(m.id));if(m.id===active)b.setAttribute('aria-current','page');return b;
- }));
- content.replaceChildren();
- if(active==='visual'){
-  if (capture) {
-   renderCapture();
-   return;
+
+function beginCapture(url) {
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  imageUrl = undefined;
+  captureImage.hidden = true;
+  captureImage.removeAttribute('src');
+  canvas.classList.remove('has-image');
+  canvas.removeAttribute('tabindex');
+  setZoom(false);
+  videoWarning.hidden = true;
+  previewActions.hidden = true;
+  download.removeAttribute('href');
+  dimensions.parentElement.hidden = true;
+  fileSize.parentElement.hidden = true;
+  previewUrl.textContent = url;
+  previewUrl.title = url;
+  previewUrl.hidden = false;
+  setPreviewState('pending', 'Capturing the page…', 'Scrolling the website and preparing the PNG.');
+  feedback.textContent = 'Capturing website.';
+  submit.disabled = true;
+  example.disabled = true;
+  submitLabel.textContent = 'Capturing…';
+}
+
+function formatSize(bytes) {
+  return bytes >= 1024 * 1024
+    ? (bytes / (1024 * 1024)).toFixed(1) + ' MiB'
+    : Math.max(1, Math.round(bytes / 1024)) + ' KiB';
+}
+
+async function showCapture(url, { blob, videoTimedOut }) {
+  imageUrl = URL.createObjectURL(blob);
+  captureImage.src = imageUrl;
+  try {
+    await captureImage.decode();
+  } catch {
+    URL.revokeObjectURL(imageUrl);
+    imageUrl = undefined;
+    captureImage.removeAttribute('src');
+    throw new Error('The screenshot could not be displayed. Try capturing the page again.');
   }
-  content.append(document.querySelector('#visual').content.cloneNode(true));
-  content.querySelectorAll('[data-region]').forEach(el=>el.addEventListener('click',()=>selectRegion(el.dataset.region)));
-  selectRegion(region);
- }else if(active==='overview'){
-  const grid=document.createElement('div');grid.className='module-grid';
-  modules.filter(m=>m.id!=='overview').forEach(m=>{
-   const b=button(m.label,()=>navigate(m.id),'module-card');
-   const p=document.createElement('p');p.textContent=m.description;b.append(p);grid.append(b);
-  });content.append(grid);
- }else{
-  const section=document.createElement('section');section.className='section';
-  const h=document.createElement('h2');h.textContent='Module foundation';
-  const p=document.createElement('p');p.className='muted';p.textContent='This module is reserved for future implementation. No live analysis is available in this prototype.';
-  section.append(h,p);content.append(section);
- }
-}
-function navigate(id){if(!modules.some(m=>m.id===id))return;active=id;render();nav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});}
-query.addEventListener('input', () => query.removeAttribute('aria-invalid'));
-command.addEventListener('submit', async event => {
- event.preventDefault();
- if (capture?.pending) return;
 
- let url;
- try {
-  url = normalizeCaptureUrl(query.value);
- } catch (error) {
-  feedback.textContent = error.message;
-  query.setAttribute('aria-invalid', 'true');
+  const hostname = new URL(url).hostname.replace(/\.$/, '');
+  captureImage.alt = 'Full-page screenshot of ' + hostname;
+  dimensions.textContent = captureImage.naturalWidth + ' × ' + captureImage.naturalHeight + ' px';
+  fileSize.textContent = formatSize(blob.size);
+  dimensions.parentElement.hidden = false;
+  fileSize.parentElement.hidden = false;
+  download.href = imageUrl;
+  download.download = hostname + '-capture.png';
+  previewState.hidden = true;
+  canvas.classList.add('has-image');
+  canvas.tabIndex = 0;
+  captureImage.hidden = false;
+  canvas.scrollTop = 0;
+  previewActions.hidden = false;
+  videoWarning.textContent = videoTimedOut ? 'A video frame did not load before the time limit.' : '';
+  videoWarning.hidden = !videoTimedOut;
+  feedback.textContent = videoTimedOut ? 'Screenshot ready. ' + videoWarning.textContent : 'Screenshot ready.';
+}
+
+fit.addEventListener('click', () => setZoom(false));
+actual.addEventListener('click', () => setZoom(true));
+query.addEventListener('input', clearFieldError);
+example.addEventListener('click', () => {
+  query.value = 'https://example.org';
+  clearFieldError();
   query.focus();
-  return;
- }
-
- query.removeAttribute('aria-invalid');
- if (capture?.imageUrl) URL.revokeObjectURL(capture.imageUrl);
- capture = {url, pending: true, detail: 'Waiting for the screenshot…', warning: false};
- submit.disabled = true;
- submit.textContent = 'Capturing…';
- feedback.textContent = 'Capturing website…';
- active = 'visual';
- render();
- document.querySelector('.scroll-area').scrollTop = 0;
-
- try {
-  const {blob, videoTimedOut} = await captureScreenshot(url);
-  capture.imageUrl = URL.createObjectURL(blob);
-  capture.warning = videoTimedOut;
-  capture.detail = videoTimedOut ? 'A video frame did not load before the time limit.' : '';
-  feedback.textContent = videoTimedOut ? `Screenshot ready. ${capture.detail}` : 'Screenshot ready.';
- } catch (error) {
-  capture.detail = error.message;
-  capture.warning = true;
-  feedback.textContent = error.message;
- } finally {
-  capture.pending = false;
-  submit.disabled = false;
-  submit.textContent = 'Capture';
-  if (active === 'visual') renderCapture();
- }
 });
-render();
 
-// Reserve space and scale the fade when the dock changes height (e.g. feedback).
-const dock=document.querySelector('.dock');
-const shell=document.querySelector('.app-shell');
-function syncDockHeight(){
- shell.style.setProperty('--dock-height', Math.ceil(dock.getBoundingClientRect().height)+'px');
-}
-syncDockHeight();
-if(typeof ResizeObserver==='function'){
- const dockObserver=new ResizeObserver(syncDockHeight);
- dockObserver.observe(dock);
-}else{
- window.addEventListener('resize',syncDockHeight);
- command.addEventListener('submit',syncDockHeight);
-}
+command.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+
+  let url;
+  try {
+    url = normalizeCaptureUrl(query.value);
+  } catch (error) {
+    query.setAttribute('aria-invalid', 'true');
+    queryError.textContent = error.message;
+    query.focus();
+    return;
+  }
+
+  clearFieldError();
+  beginCapture(url);
+  try {
+    await showCapture(url, await captureScreenshot(url));
+  } catch (error) {
+    setPreviewState('error', 'Capture could not finish', error.message);
+    feedback.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+    example.disabled = false;
+    submitLabel.textContent = 'Capture page';
+  }
+});
