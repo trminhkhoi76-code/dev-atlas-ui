@@ -6,7 +6,7 @@ function createPageReview(canvas) {
   const closeButton = document.querySelector('#review-close');
   const details = document.querySelector('#capture-details');
   const grid = panel.parentElement;
-  const body = panel.querySelector('.review-body');
+  const narrowScreen = window.matchMedia('(max-width: 760px)');
   const status = document.querySelector('#review-status');
   const retry = document.querySelector('#review-retry');
   const reportView = document.querySelector('#review-report');
@@ -31,7 +31,7 @@ function createPageReview(canvas) {
     details.hidden = false;
     grid.classList.remove('review-opened');
     open.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) open.focus({ preventScroll: true });
+    if (restoreFocus) open.focus();
   }
 
   function hideReport() {
@@ -119,13 +119,12 @@ function createPageReview(canvas) {
     marker.style.width = region.width * 100 + '%';
     marker.style.height = region.height * 100 + '%';
     marker.hidden = false;
-    if (window.matchMedia('(max-width: 760px)').matches) close();
     const viewport = canvas.getBoundingClientRect();
     const evidence = marker.getBoundingClientRect();
     canvas.scrollTop += evidence.top - viewport.top - Math.max(0, (canvas.clientHeight - evidence.height) / 2);
     canvas.scrollLeft += evidence.left - viewport.left - Math.max(0, (canvas.clientWidth - evidence.width) / 2);
     canvas.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    if (panel.hidden) canvas.focus({ preventScroll: true });
+    if (narrowScreen.matches) canvas.focus({ preventScroll: true });
   }
 
   function findingItem(finding) {
@@ -171,12 +170,18 @@ function createPageReview(canvas) {
   async function runReview() {
     if (!capture || reviewing) return;
     const current = capture;
+    const scrollAtStart = window.scrollY;
     reviewing = true;
     status.textContent = 'Reviewing the captured page…';
     retry.hidden = true;
     try {
       const result = await request(current, '', {});
-      if (capture === current) renderReport(result);
+      if (capture === current) {
+        renderReport(result);
+        if (narrowScreen.matches && !panel.hidden && Math.abs(window.scrollY - scrollAtStart) < 8) {
+          panel.scrollIntoView({ block: 'start' });
+        }
+      }
     } catch (error) {
       if (capture === current) {
         status.textContent = error.message;
@@ -197,6 +202,7 @@ function createPageReview(canvas) {
     grid.classList.add('review-opened');
     open.setAttribute('aria-expanded', 'true');
     closeButton.focus({ preventScroll: true });
+    if (narrowScreen.matches) panel.scrollIntoView({ block: 'start' });
     if (!report && !status.textContent) void runReview();
   });
   closeButton.addEventListener('click', () => close(true));
@@ -225,7 +231,7 @@ function createPageReview(canvas) {
       response.textContent = answer;
       entry.append(prompt, response);
       conversation.append(entry);
-      body.scrollTop = body.scrollHeight;
+      entry.scrollIntoView({ block: 'nearest' });
       question.value = '';
       answerStatus.textContent = '';
     } catch (error) {
